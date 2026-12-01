@@ -1,4 +1,4 @@
----@meta This is a file only for autocomplete in VS Code. It has not any other use 
+---@meta This is a file only for autocomplete in VS Code. It has not any other use. IMPORTANT. IT IS DEPRECATED. TO GET THE FULL ENGINE API READ THE lua_binding.c 
 
 ---@class Engine
 Engine = {}
