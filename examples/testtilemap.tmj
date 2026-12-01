@@ -43,7 +43,7 @@
         {
          "columns":7,
          "firstgid":1,
-         "image":"..\/..\/..\/..\/Downloads\/0x72_DungeonTilesetII_v1.7\/0x72_DungeonTilesetII_v1.7\/atlas_floor-16x16.png",
+         "image":".\/assets\/exampleTileSet.png",
          "imageheight":112,
          "imagewidth":112,
          "margin":0,

@@ -1,6 +1,6 @@
 local player = Engine.create_entity({
     position = { x = 100, y = 100 },
-    texture = { path = "./examples/assets/Sprite-0001-Sheet.png" },
+    texture = { path = "./examples/assets/exampleSprite.png" },
     animation = {
         frame_width = 16,
         frame_height = 16,

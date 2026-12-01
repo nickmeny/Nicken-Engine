@@ -8,7 +8,7 @@ engine.exe
 configs/
 *.nik
 *.json
-*tsx
+*.tsx
 !engine_api.lua
 !expamples/
 !example*

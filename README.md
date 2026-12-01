@@ -6,11 +6,11 @@ A Small 2D game engine that was made with raylib and C. The gameplay must be wri
 Current release: Version 0.4.6. See the CHANGELOG.md for more informations
 # TODO
 1. Optimize the collision sytem. right now is O(N^2)
-2. Clean up some code
 3. Update the lua bindings in the `engine_api.lua`
 4. Update the Editor to with clay and make it more user friendly
 5. Create more lua bindings to match the functions of raylib ( like mouse click, mouse movement etc)
-
+6. Optime the collision for the tile map. 
+7. Update the tile map to can support more layers
 # How TO COMPILE THE PROGRAM
 To compile it, just simple run make run. it will automatically fetch libs from  cmakelist.txt
 
@@ -56,7 +56,8 @@ The engine expose functions to use. To use them you have to use the format
 ```lua
 Engine.function_name(param...)
 ```
-Here is the list of the functions
+Here is the list of the functions 
+## IMPORTANT: The functions down is not all the functions the engine supports and maybe some of thme are Deprecated. Pls read the `lua_bindings.c` to learn more
 
 1. `Engine.create_entity(compoments_table)`: That create a entity with the compoments you want in a table format. The current components are: 
 * **position = {x,y}**: For example `position={x=100,y=100}`
@@ -71,7 +72,7 @@ This return a id for the corresponding entinty.
 4. **Engine.IsActionPressed(ActionName)**: for example `Engine.IsActionPressed("MoveRight)` where ActionName is a string, that is defined in the `keys.json`.                                     This func return a *bool* value
 5. **Engine.window_init(width,height,title)**: you can define the window as you want ( you can change it from the .nik file)
 
-# COMPONENTS
+# COMPONENTS [Deprecated]
 
 The Entities have components. It is like a puzzle. You add what components you want to each entity.
 1. **position = {x,y}** : Is the position of each entity. It has two integer values: x and y. 

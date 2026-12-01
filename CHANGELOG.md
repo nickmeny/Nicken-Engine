@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.7] - 2026-12-01
+### Added
+    1. Add TileMap to the engine 
+    2. Add collision to the tile map
+    3. Add the example folder, with a top down movmnet and a tile map example inside
+    4. Add the utils file that has functions tha help with the file system in engine
+    5. Add the assets cooker CLI command.
+    In this version I have done a first step to the the error handle in the engine.
+### Changed
+    The fowllings files were edited:
+        - `CLI.c`
+        - `engine_config.h`
+        - `main.c`
+### Deprecated
+    The lua bindings for auto complete in VS CODE is Deprecated and it needs a update
+### Removed
+### Fixed 
+    I fix the project initilization to be more responsive. With the `util.c` the engine can run more independable with out the need to be in the project root
+
 ## [0.4.6] - 2026-10-02
 ### Added
     1. Add the animation state machine
