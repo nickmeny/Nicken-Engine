@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
     }
     
     TileMap* tileMap = GetActiveTileMap();
-    DebugTileMap(tileMap);
+    // DebugTileMap(tileMap);
 
 
     Camera2D camera = { 0 };
@@ -101,7 +101,7 @@ int main(int argc, char *argv[]) {
         ECS_UpdateAnimationSystem(dt);
         BeginDrawing();
         ClearBackground(DARKGRAY);
-        ECS_DebugRenderSystem(camera);
+        // ECS_DebugRenderSystem(camera);
         if(tileMap && tileMap->tile_set)
         {
             Texture2D tileMap_tex = GetOrLoadTexture(tileMap->tile_set->image_path);
