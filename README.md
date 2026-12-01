@@ -17,7 +17,7 @@ Current release: Version 0.4.7. See the CHANGELOG.md for more informations
 # Experimental
 i am considering to switch for experimental build, from raylib to sdl3. If anyone is intresting just fork and help me!! 
 # How TO COMPILE THE PROGRAM
-To compile it, just simple run make run. it will automatically fetch libs from  cmakelist.txt
+To compile it, just simple run `make run`. it will automatically fetch libs from  cmakelist.txt
 
 # Start the game Development
 To start, compile the code and after run 
