@@ -3,7 +3,7 @@ A Small 2D game engine that was made with raylib and C. The gameplay must be wri
 
 
 # RELEASES
-Current release: Version 0.4.6. See the CHANGELOG.md for more informations
+Current release: Version 0.4.7. See the CHANGELOG.md for more informations
 # TODO
 1. Optimize the collision sytem. right now is O(N^2)
 3. Update the lua bindings in the `engine_api.lua`
@@ -11,6 +11,11 @@ Current release: Version 0.4.6. See the CHANGELOG.md for more informations
 5. Create more lua bindings to match the functions of raylib ( like mouse click, mouse movement etc)
 6. Optime the collision for the tile map. 
 7. Update the tile map to can support more layers
+8. Make a better error handle system
+9. Create Camera2D coponent or entity to support more dynamicly gameplay
+10. If anyone want to create more buindings for other langueges like odin or python3 feel free to try!
+# Experimental
+i am considering to switch for experimental build, from raylib to sdl3. If anyone is intresting just fork and help me!! 
 # How TO COMPILE THE PROGRAM
 To compile it, just simple run make run. it will automatically fetch libs from  cmakelist.txt
 
