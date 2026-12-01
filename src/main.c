@@ -3,10 +3,15 @@
 #include "mylua.h"
 #include "lua_bindings.h"
 #include "ECS.h"
-#include "CLI.h"
+#include "CLI/CLI.h"
 #include "engine_conf.h"
 #include "string.h"
 #include <stdlib.h>
+#include "error_handle.h"
+#include "TileMap/TileMap.h"
+#include "TileMap/TileMapCollision.h"
+
+
 
 static int comparer(Pointer a, Pointer b)
 {
@@ -38,9 +43,11 @@ int main(int argc, char *argv[]) {
     
     LoadEngineConfigs(NULL,&config);
     LoadKeyBindings(config.KeyBindingsNameFile,map_keybinds);
-    
+    error_string(error_get());
     RegisterMapAction(map_keybinds);
     InitWindow(500, 500, "Nicken Default Window");
+
+    
 
     InitECS(MAX_ENTITIES);
 
@@ -68,6 +75,10 @@ int main(int argc, char *argv[]) {
         lua_pop(L, 1);
     }
     
+    TileMap* tileMap = GetActiveTileMap();
+    DebugTileMap(tileMap);
+
+
     Camera2D camera = { 0 };
     camera.target = (Vector2){ 0.0f, 0.0f };
     camera.offset = (Vector2){ 0.0f, 0.0f };
@@ -85,11 +96,17 @@ int main(int argc, char *argv[]) {
             lua_pop(L, 1);
         }
         ECS_MovementSystem(dt);
+        UpdateTileMapCollisions(tileMap);
         ECS_CollisionSystem(dt);
         ECS_UpdateAnimationSystem(dt);
         BeginDrawing();
         ClearBackground(DARKGRAY);
         ECS_DebugRenderSystem(camera);
+        if(tileMap && tileMap->tile_set)
+        {
+            Texture2D tileMap_tex = GetOrLoadTexture(tileMap->tile_set->image_path);
+            TileMapRenderSystem(tileMap,tileMap_tex,camera);
+        }
         ECS_RenderSystem(camera);
         DrawFPS(10,10);
         EndDrawing();

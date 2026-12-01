@@ -121,7 +121,7 @@ typedef struct
 //Here is a VRY VERY BIG MACRO. Its job is to Auto create the repeated functions of the Pools( Add,Remove,Init,Get) And the structs.
 #define DEFINE_SPARSE_POOL(Type, Name) \
 typedef struct { \
-    Type* data; /*This is the data of the actual compomnets but it is dense*/ \ 
+    Type* data; /*This is the data of the actual compomnets but it is dense*/ \
     uint32_t *packed_to_entity; /*This table saves the entities id in the indexes of the data. For example if the data[0] has the data of the entity with id 500: packed_to_entity[0]=500*/ \
     uint32_t *sparse;/*This table is the reverse of the packed_to_entity. In the example above this table in index 500 has value of 0*/ \
     uint32_t count; \

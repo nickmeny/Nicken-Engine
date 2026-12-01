@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include <stdio.h>
-#include <inttypes.h>
 #include "ECS.h"
 #include "rlgl.h"
 #include "raymath.h"
@@ -82,7 +81,7 @@ static void RadixSort(RenderQueue* queue, uint32_t max_bits)
     RenderCommand *dst = queue->tmp_commands;
 
     // Only iterate up to max_bits instead of 64
-    for (int shift = 0; shift < max_bits; shift += 8) {
+    for (uint32_t shift = 0; shift < max_bits; shift += 8) {
         uint32_t histogram[256] = {0};
 
         for (uint32_t i = 0; i < count; i++) {
@@ -150,7 +149,7 @@ void InitECS(uint32_t max_entities)
     ecs.free_list_count = max_entities;
     ecs.free_list_ids = (int*)malloc(sizeof(int)*max_entities);
     if(ecs.free_list_ids==NULL){printf("ERROR: MALLOC FAIL");exit(1);}
-    for (int i = 0; i < max_entities; i++) {
+    for (uint32_t i = 0; i < max_entities; i++) {
         ecs.free_list_ids[i] = i;
     }
     // Here Initilize all the spare pools
@@ -215,7 +214,7 @@ void ECS_UpdateAnimationSystem(float dt)
         //Get the animation component and the sprite
         AnimationComponent *anim = &ecs.animation.data[i];
         SpriteComponent *sprite = GetSprite(&ecs.sprite,entity_id);
-        if (!sprite || anim->current_clip < 0 || anim->current_clip >= (int)anim->clip_count) 
+        if (!sprite || anim->current_clip >= anim->clip_count) 
             continue;
         
         AnimationClip *clip = &anim->clips[anim->current_clip]; //get the current animation
@@ -427,7 +426,6 @@ void ECS_RenderSystem(Camera2D camera)
             }
             else if (mesh->type == MESH_CIRCLE)
             {
-                // CIRCLE: UVs  in [-1.0, 1.0] but with y-offset 100.0f
                 float r = mesh->size.x;
 
                 rlTexCoord2f(-1.0f, -1.0f + 100.0f);
@@ -457,7 +455,7 @@ void FreeRenderSystem(void) {
 
 void ECS_MovementSystem(float dt)
 {
-    for(int i=0;i<ecs.velocity.count;i++)
+    for(uint32_t i=0;i<ecs.velocity.count;i++)
     {
         uint32_t entity_id = ecs.velocity.packed_to_entity[i];
         PositionComponent *pos = GetPosition(&ecs.position,entity_id);
@@ -476,7 +474,7 @@ void ECS_MovementSystem(float dt)
 #pragma GCC diagnostic ignored "-Wswitch"
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #define CUTE_C2_IMPLEMENTATION
-#include "cute_c2.h"
+#include "libs/cute_c2.h"
 #pragma GCC diagnostic pop
 //Here i loop the entities and i use the cute_c2 lib to detect collision. Maybe it can be otpimised but in the futer
 //TODO: OPTIMIZE THE CODE
@@ -613,6 +611,8 @@ void ECS_CollisionSystem(float dt) {
     }
 }
 
+
+
 void ECS_DebugRenderSystem(Camera2D camera)
 {
     BeginMode2D(camera);
@@ -657,3 +657,4 @@ void ECS_DebugRenderSystem(Camera2D camera)
 
     EndMode2D();
 }
+

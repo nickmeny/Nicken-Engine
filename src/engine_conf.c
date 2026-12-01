@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "cJSON.h"
-#include "Map.h"
+#include "libs/cJSON.h"
+#include "libs/Map.h"
 #include "keybindings.h"
-#include"engine_conf.h"
-
+#include "engine_conf.h"
+#include "error_handle.h"
+#include "utils.h"
 
 
 EngineConfig GetDefaultConfig(void)
@@ -18,6 +19,10 @@ EngineConfig GetDefaultConfig(void)
     };
 }
 
+
+
+
+
 static void BindKey(Map map,char * action_name,char * key_name)
 {
     KeyboardKey* key = malloc(sizeof(*key));
@@ -26,30 +31,16 @@ static void BindKey(Map map,char * action_name,char * key_name)
     map_insert(map,action_copy,key);
 }
 
-static const char * GetConfigFile(const char *dirPath)
-{
-    FilePathList files = LoadDirectoryFilesEx(dirPath,".nik",false);
-    const char * foundFile = NULL;
-    if(files.count>0)
-    {
-        foundFile = files.paths[0];
-    }
-    const char * copy_path = NULL;
-    if(foundFile!=NULL)
-    {
-        copy_path = strdup(foundFile);
-    }
-    UnloadDirectoryFiles(files);
-    return copy_path;
-}
 
 
 void LoadEngineConfigs(const char * filename,EngineConfig * config)
 {
     bool is_null = false;
+    const char * path = NULL;
     if(filename==NULL)
     {
-        filename = GetConfigFile(GetApplicationDirectory());
+        path = GetFolderPath("configs");
+        filename = GetFileFromExtesion(path,".nik");
         is_null = true;
     }
     printf("Try to load settings from %s\n",filename);
@@ -83,20 +74,45 @@ void LoadEngineConfigs(const char * filename,EngineConfig * config)
     );
     if(is_null)
     {
-        free((void*)filename);
+        FreePathOrFile(filename);
+        FreePathOrFile(path);
     }
 }
 void SaveEngineConfig(const char * filename,const EngineConfig* config)
 {
-    printf("Save Engine Config to %s\n",filename);
+    const char * config_folder = GetFolderPath("configs");
+    // printf("%s\n",GetConfigsFolder());
+    printf("Save Engine Config to %s/%s\n",config_folder,filename);
     EngineConfig default_config;
     if(config==NULL)
     {
         default_config = GetDefaultConfig();
         config=&default_config;
     }
-    FILE *file = fopen(filename,"w");
-    if(!file) return;
+    if(!DirectoryExists(config_folder))
+    {
+        if(!MakeDirectory(config_folder))
+        {
+            error_set(ERR_CANT_CREATE_DIR);
+        }
+    }
+    
+
+    const char * new_filename = GetFullFileName(config_folder,filename); 
+    printf("%s\n",new_filename);
+    if(!new_filename)
+    {
+        error_set(ERR_OUT_OF_MEM);
+        FreePathOrFile(config_folder);
+        return;
+    }
+    printf("NewName value: %s",new_filename);
+    FILE *file = fopen(new_filename,"w");
+    if(!file)
+    {
+        fprintf(stderr,"FILE CANT BE SAVE ");
+        return;
+    }
     fprintf(file,"#Engine Settings Generated automatically from engine\n");
     fprintf(file,"#Display\n");
     fprintf(file,"window_width  %d\n",config->windowWidth);
@@ -106,12 +122,15 @@ void SaveEngineConfig(const char * filename,const EngineConfig* config)
     fprintf(file,"key_bindings_file %s\n",config->KeyBindingsNameFile);
     fclose(file);
     printf("Save engine config was successfully\n");
-
+    FreePathOrFile(new_filename);
+    FreePathOrFile(config_folder);
 }
 
 void SaveKeyBindings(const char* filename)
 {
-    FILE * fp = fopen(filename,"w");
+    const char * config_folder = GetFolderPath("configs");
+    const char * new_filename = GetFullFileName(config_folder,filename);
+    FILE * fp = fopen(new_filename,"w");
     if(!fp) return;
     cJSON *json = cJSON_CreateObject();
     cJSON_AddStringToObject(json,"Jump","KEY_SPACE");
@@ -122,12 +141,16 @@ void SaveKeyBindings(const char* filename)
     fclose(fp);
     cJSON_free(json_str);
     cJSON_Delete(json);
+    FreePathOrFile(config_folder);
+    FreePathOrFile(new_filename);
 }
 
 
 void LoadKeyBindings(const char* filename,Map map)
 {
-    FILE * fp = fopen(filename,"r");
+    const char * config_folder = GetFolderPath("configs");
+    const char * new_filename = GetFullFileName(config_folder,filename);
+    FILE * fp = fopen(new_filename,"r");
     if(!fp) return;
     char buffer[1025];
     size_t bytes_read = fread(buffer, 1, sizeof(buffer) - 1, fp);
@@ -152,5 +175,6 @@ void LoadKeyBindings(const char* filename,Map map)
         }
     }
     cJSON_Delete(json);
-    
+    FreePathOrFile(config_folder);
+    FreePathOrFile(new_filename);
 }

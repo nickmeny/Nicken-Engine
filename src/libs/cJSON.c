@@ -56,7 +56,7 @@
 #pragma GCC visibility pop
 #endif
 
-#include "cJSON.h"
+#include "libs/cJSON.h"
 
 /* define our own boolean type */
 #ifdef true

@@ -2,7 +2,7 @@
 #include "raylib.h"
 #include <stdlib.h>
 #include <stdio.h>
-#include "cJSON.h"
+#include "libs/cJSON.h"
 
 typedef struct
 {

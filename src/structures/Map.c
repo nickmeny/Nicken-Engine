@@ -6,7 +6,7 @@
 
 #include <stdlib.h>
 
-#include "Map.h"
+#include "libs/Map.h"
 
 
 // Οι κόμβοι του map στην υλοποίηση με hash table, μπορούν να είναι σε 3 διαφορετικές καταστάσεις,

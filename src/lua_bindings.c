@@ -2,12 +2,14 @@
 #include "ECS.h"
 #include <string.h>
 #include <stdlib.h>
+#include "TileMap/TileMap.h"
 //====================================================================================
 //                                    Engine Flags & State
 //====================================================================================
 static bool g_is_window_init = false;
 static Map g_map = NULL;
 static Map g_texture_cache = NULL;
+static TileMap* g_tileMap = NULL;
 
 static int compare_strings(Pointer a, Pointer b) {
     return strcmp((const char*)a, (const char*)b);
@@ -587,6 +589,26 @@ int C_PlayAnimation(lua_State *L) {
     return 0;
 }
 
+
+int C_LoadTileMap(lua_State *L)
+{
+    const char* file_name = luaL_checkstring(L,1);
+    g_tileMap = ParseTMJ(file_name);
+    if(!g_tileMap)
+    {
+        printf("[ERROR] the g_tile_map has NULL val\n");
+        lua_pushnil(L);
+        return 1;
+    }
+    return 0;
+}
+
+TileMap * GetActiveTileMap(void)
+{
+    return g_tileMap;
+}
+
+
 int C_DestroyEntity(lua_State* L)
 {
     uint32_t id = (uint32_t)luaL_checkinteger(L,1);
@@ -614,8 +636,15 @@ static const struct luaL_Reg engine_funcs[] = {
     {NULL, NULL}
 };
 
+static const struct luaL_Reg tileMap_funcs[] = 
+{
+    {"load",C_LoadTileMap},
+    {NULL,NULL}
+};
 
 void RegisterEngineFunctions(lua_State *L) {
     luaL_newlib(L, engine_funcs);
+    luaL_newlib(L,tileMap_funcs);
+    lua_setfield(L,-2,"tile_map");
     lua_setglobal(L, "Engine");
 }

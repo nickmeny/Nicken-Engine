@@ -4,6 +4,7 @@
 #include "engine_conf.h"
 #include <stdbool.h>
 #include "GUI/editor.h"
+#include "TileMap/cook_assets.h"
 
 typedef int (*function_ptr)(int agrc,char *argv[]);
 
@@ -21,6 +22,17 @@ int run_game(int argc,char * argv[])
         return 1;
     }
     return 2;
+}
+
+int cook_assets(int argc,char * argv[])
+{
+    if(argc>1)
+    {
+        cooking(argv[1]);
+        return 0;
+    } 
+    cooking(NULL);
+    return 0;
 }
 
 int init_engine(int argc,char * argv[])
@@ -57,7 +69,7 @@ int run_editor(int argc,char * argv[])
 
 Command commands[] =
 {
-    #include "commands.h"
+    #include "CLI/commands.h"
 };
 
 static inline int comparer(const void *key,const void *elem)
