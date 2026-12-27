@@ -12,3 +12,4 @@ void RegisterMapAction(Map map);
 void UnloadTextureCache(void);
 Texture2D GetOrLoadTexture(const char* path);
 TileMap * GetActiveTileMap(void);
+Camera2D GetActiveCamera(void);

@@ -10,6 +10,22 @@ static bool g_is_window_init = false;
 static Map g_map = NULL;
 static Map g_texture_cache = NULL;
 static TileMap* g_tileMap = NULL;
+static Camera2D g_camera = {
+    .offset   = { 0.0f, 0.0f },
+    .target   = { 0.0f, 0.0f },
+    .rotation = 0.0f,
+    .zoom     = 2.0f
+};
+//Getter for camera 
+Camera2D GetActiveCamera(void)
+{
+    return g_camera;
+}
+
+void RegisterMapAction(Map map)
+{
+    g_map=map;
+}
 
 static int compare_strings(Pointer a, Pointer b) {
     return strcmp((const char*)a, (const char*)b);
@@ -478,10 +494,7 @@ int C_Window_Initialize(lua_State * L)
     return 0;
 }
 
-void RegisterMapAction(Map map)
-{
-    g_map=map;
-}
+
 
 int C_is_Action_Down(lua_State * L)
 {
@@ -617,6 +630,46 @@ int C_DestroyEntity(lua_State* L)
     
 }
 
+
+static int C_Camera_SetTarget(lua_State* L){
+    g_camera.target.x = (float)luaL_checknumber(L,1);
+    g_camera.target.y = (float)luaL_checknumber(L, 2);
+    return 0;
+}
+
+static int C_Camera_GetTarget(lua_State *L) {
+    lua_pushnumber(L, g_camera.target.x);
+    lua_pushnumber(L, g_camera.target.y);
+    return 2;
+}
+
+static int C_Camera_SetOffset(lua_State *L) {
+    g_camera.offset.x = (float)luaL_checknumber(L, 1);
+    g_camera.offset.y = (float)luaL_checknumber(L, 2);
+    return 0;
+}
+
+static int C_Camera_GetOffset(lua_State *L) {
+    lua_pushnumber(L, g_camera.offset.x);
+    lua_pushnumber(L, g_camera.offset.y);
+    return 2;
+}
+
+static int C_Camera_SetZoom(lua_State *L) {
+    g_camera.zoom = (float)luaL_checknumber(L, 1);
+    return 0;
+}
+
+static int C_Camera_GetZoom(lua_State *L) {
+    lua_pushnumber(L, g_camera.zoom);
+    return 1;
+}
+
+static int C_Camera_SetRotation(lua_State *L) {
+    g_camera.rotation = (float)luaL_checknumber(L, 1);
+    return 0;
+}
+
 //========================================================================
 //                          Engine Module Registration
 //========================================================================
@@ -641,10 +694,23 @@ static const struct luaL_Reg tileMap_funcs[] =
     {"load",C_LoadTileMap},
     {NULL,NULL}
 };
+static const struct luaL_Reg camera_funcs[] = 
+{
+    {"set_target",   C_Camera_SetTarget},
+    {"get_target",   C_Camera_GetTarget},
+    {"set_offset",   C_Camera_SetOffset},
+    {"get_offset",   C_Camera_GetOffset},
+    {"set_zoom",     C_Camera_SetZoom},
+    {"get_zoom",     C_Camera_GetZoom},
+    {"set_rotation", C_Camera_SetRotation},
+    {NULL, NULL}
+};
 
 void RegisterEngineFunctions(lua_State *L) {
     luaL_newlib(L, engine_funcs);
     luaL_newlib(L,tileMap_funcs);
     lua_setfield(L,-2,"tile_map");
+    luaL_newlib(L, camera_funcs);
+    lua_setfield(L, -2, "camera");
     lua_setglobal(L, "Engine");
 }

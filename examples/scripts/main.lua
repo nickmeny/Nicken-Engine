@@ -22,10 +22,15 @@ local player = Engine.create_entity({
 
 function Init()
     Engine.tile_map.load("./examples/assets/map.bin")
+    Engine.camera.set_offset(250,250)
+    Engine.camera.set_zoom(2.0);
 end
 
 function Update(dt)
-        Engine.set_velocity(player,0,0)
+    Engine.get_velocity()
+    Engine.set_velocity(player,0,0)
+    local px, py = Engine.get_position(player)
+    Engine.camera.set_target(px, py)
     if Engine.IsActionPressed("Left") then
         Engine.set_velocity(player,-30,0)
         Engine.play_animation(player, "run")

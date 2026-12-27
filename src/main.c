@@ -79,11 +79,6 @@ int main(int argc, char *argv[]) {
     // DebugTileMap(tileMap);
 
 
-    Camera2D camera = { 0 };
-    camera.target = (Vector2){ 0.0f, 0.0f };
-    camera.offset = (Vector2){ 0.0f, 0.0f };
-    camera.rotation = 0.0f;
-    camera.zoom = 2.0f;
     float dt;
 
     while (!WindowShouldClose()) {
@@ -99,6 +94,7 @@ int main(int argc, char *argv[]) {
         UpdateTileMapCollisions(tileMap);
         ECS_CollisionSystem(dt);
         ECS_UpdateAnimationSystem(dt);
+        Camera2D camera = GetActiveCamera();
         BeginDrawing();
         ClearBackground(DARKGRAY);
         // ECS_DebugRenderSystem(camera);
