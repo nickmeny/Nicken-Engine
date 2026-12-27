@@ -1,0 +1,29 @@
+name: Build Windows (MSVC)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-msvc:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build/windows-msvc -A x64
+
+      - name: Build (Release)
+        run: cmake --build build/windows-msvc --config Release --parallel
+
+      - name: Upload engine.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-windows-msvc
+          path: build/windows-msvc/Release/engine.exe
+          if-no-files-found: error

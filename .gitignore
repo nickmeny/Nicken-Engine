@@ -8,6 +8,7 @@ engine.exe
 configs/
 *.nik
 *.json
+!CMakePresets.json
 *.tsx
 !engine_api.lua
 !expamples/
