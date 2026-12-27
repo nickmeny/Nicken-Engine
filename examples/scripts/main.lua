@@ -27,7 +27,7 @@ function Init()
 end
 
 function Update(dt)
-    Engine.get_velocity()
+    -- Engine.get_velocity()
     Engine.set_velocity(player,0,0)
     local px, py = Engine.get_position(player)
     Engine.camera.set_target(px, py)
