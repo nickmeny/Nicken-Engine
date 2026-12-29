@@ -1,0 +1,46 @@
+name: Build Linux
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+
+      - name: Configure CMake
+        run: cmake --preset linux-release
+
+      - name: Build (Release)
+        run: cmake --build --preset linux-release --parallel
+
+      - name: Package Linux release
+        run: |
+          mkdir -p dist/nicken-linux-x64
+          cp build/linux-release/engine dist/nicken-linux-x64/
+          cp build/linux-release/nicken_runtime dist/nicken-linux-x64/
+          cp shapes.fs dist/nicken-linux-x64/
+          cp -r examples dist/nicken-linux-x64/
+          cp -r styles dist/nicken-linux-x64/
+          cp engine_api.lua dist/nicken-linux-x64/
+          chmod +x dist/nicken-linux-x64/engine dist/nicken-linux-x64/nicken_runtime
+          tar -czf nicken-linux-x64.tar.gz -C dist nicken-linux-x64
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-linux
+          path: nicken-linux-x64.tar.gz
+          if-no-files-found: error

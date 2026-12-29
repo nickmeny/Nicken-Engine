@@ -26,6 +26,7 @@ jobs:
           Copy-Item shapes.fs -Destination build/windows-msvc/Release/shapes.fs
           Copy-Item -Path examples -Destination build/windows-msvc/Release -Recurse -Force
           Copy-Item -Path styles -Destination build/windows-msvc/Release -Recurse -Force
+          Copy-Item -Path engine_api.lua -Destination build/windows-msvc/Release/engine_api.lua
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -37,4 +38,5 @@ jobs:
             build/windows-msvc/Release/shapes.fs
             build/windows-msvc/Release/examples
             build/windows-msvc/Release/styles
+            build/windows-msvc/Release/engine_api.lua
           if-no-files-found: error
