@@ -1,6 +1,6 @@
 local player = Engine.create_entity({
     position = { x = 100, y = 100 },
-    texture = { path = "./examples/assets/exampleSprite.png" },
+    texture = { path = "assets/exampleSprite.png" },
     animation = {
         frame_width = 16,
         frame_height = 16,
@@ -21,7 +21,7 @@ local player = Engine.create_entity({
 })
 
 function Init()
-    Engine.tile_map.load("./examples/assets/map.bin")
+    Engine.tile_map.load("assets/map.bin")
     Engine.camera.set_offset(250,250)
     Engine.camera.set_zoom(2.0);
 end
