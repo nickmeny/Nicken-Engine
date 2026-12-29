@@ -50,4 +50,5 @@ function Update(dt)
     else
         Engine.play_animation(player, "idle")
     end
+    Engine.get_velocity(player)
 end

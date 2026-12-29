@@ -43,11 +43,22 @@ void LoadEngineConfigs(const char * filename,EngineConfig * config)
         filename = GetFileFromExtesion(path,".nik");
         is_null = true;
     }
+    if(filename==NULL)
+    {
+        printf("No .nik settings file found\n");
+        if (is_null) FreePathOrFile(path);
+        return;
+    }
     printf("Try to load settings from %s\n",filename);
     FILE * file = fopen(filename,"r");
     if(!file)
     {
         printf("No Settings found for the Engine\n");
+        if (is_null)
+        {
+            FreePathOrFile(filename);
+            FreePathOrFile(path);
+        }
         return;
     }
     char line[128];

@@ -21,9 +21,15 @@ jobs:
       - name: Build (Release)
         run: cmake --build build/windows-msvc --config Release --parallel
 
-      - name: Upload engine.exe artifact
+      - name: Copy shapes.fs next to binaries
+        run: Copy-Item shapes.fs -Destination build/windows-msvc/Release/shapes.fs
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: engine-windows-msvc
-          path: build/windows-msvc/Release/engine.exe
+          path: |
+            build/windows-msvc/Release/engine.exe
+            build/windows-msvc/Release/nicken_runtime.exe
+            build/windows-msvc/Release/shapes.fs
           if-no-files-found: error

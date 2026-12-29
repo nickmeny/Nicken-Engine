@@ -133,9 +133,16 @@ if(NOT TARGET raygui)
 endif()
 
 
-file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE ALL_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
 )
+
+set(ENGINE_SOURCES ${ALL_SOURCES})
+list(FILTER ENGINE_SOURCES EXCLUDE REGEX "/src/runtime_main\\.c$")
+
+set(RUNTIME_SOURCES ${ALL_SOURCES})
+list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/src/editor/.*\\.c$")
+list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/src/(main|CLI)\\.c$")
 
 add_executable(engine ${ENGINE_SOURCES})
 
@@ -162,6 +169,36 @@ if(MSVC)
     target_compile_options(engine PRIVATE /W4 /utf-8)
 else()
     target_compile_options(engine PRIVATE -Wall -Wextra)
+endif()
+
+add_executable(nicken_runtime ${RUNTIME_SOURCES})
+
+target_include_directories(nicken_runtime PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+target_link_libraries(nicken_runtime PRIVATE
+    raylib
+    luajit
+)
+
+target_compile_definitions(nicken_runtime PRIVATE EXPORT_BUILD)
+
+if(WIN32)
+    target_link_libraries(nicken_runtime PRIVATE opengl32 gdi32 winmm shell32 user32)
+    if(MSVC)
+        target_link_options(nicken_runtime PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
+    elseif(MINGW)
+        target_link_options(nicken_runtime PRIVATE -static -static-libgcc -mwindows)
+    endif()
+elseif(UNIX AND NOT APPLE)
+    target_link_libraries(nicken_runtime PRIVATE X11 m pthread dl)
+endif()
+
+if(MSVC)
+    target_compile_options(nicken_runtime PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(nicken_runtime PRIVATE -Wall -Wextra)
 endif()
 
 set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT engine)

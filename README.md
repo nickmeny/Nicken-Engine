@@ -1,99 +1,187 @@
-# DESCRIPTION
-A Small 2D game engine that was made with raylib and C. The gameplay must be writen in luaJIT.
+# Nicken Engine
 
+A small 2D game engine written in C with [raylib](https://www.raylib.com/), where gameplay is scripted in [LuaJIT](https://luajit.org/).
 
-# RELEASES
-Current release: Version 0.4.7. See the CHANGELOG.md for more informations
-# TODO
-1. Optimize the collision sytem. right now is O(N^2)
-3. Update the lua bindings in the `engine_api.lua`
-4. Update the Editor to with clay and make it more user friendly
-5. Create more lua bindings to match the functions of raylib ( like mouse click, mouse movement etc)
-6. Optime the collision for the tile map. 
-7. Update the tile map to can support more layers
-8. Make a better error handle system
-9. Create Camera2D coponent or entity to support more dynamicly gameplay
-10. If anyone want to create more buindings for other langueges like odin or python3 feel free to try!
-# Experimental
-i am considering to switch for experimental build, from raylib to sdl3. If anyone is intresting just fork and help me!! 
-# How TO COMPILE THE PROGRAM
-To compile it, just simple run `make run`. it will automatically fetch libs from  cmakelist.txt
+**Current Release:** v0.4.8 — see [CHANGELOG.md](CHANGELOG.md) for details.
 
-# Start the game Development
-To start, compile the code and after run 
+---
+
+## Prerequisites
+
+> **Note:** You only need these if you are building the engine from source. Users running prebuilt binaries or exported games do not need any compiler, Git, or extra DLLs (dependencies are statically linked; only standard system/OpenGL drivers are required).
+
+### Common (All Platforms)
+- **CMake** 3.15+ (3.21+ if using `CMakePresets.json`)
+- **Git** (needed on first configure to fetch LuaJIT, raylib, and raygui)
+- A **C11** compiler
+
+### Linux (Ubuntu / Debian)
+```bash
+sudo apt install build-essential cmake git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+```
+*(Optional: install `mingw-w64` if you want to cross-compile Windows `.exe` binaries using the `win-cross` preset.)*
+
+### Windows (MSVC)
+- **Visual Studio 2022** (or Build Tools) with the **Desktop development with C++** workload
+- **CMake** 3.21+ (included with Visual Studio or installed in `PATH`)
+- **Git for Windows**
+
+---
+
+## Building from Source
+
+The project uses CMake presets to build both the dev/editor executable (`engine`) and the standalone export runtime (`nicken_runtime`).
+
+### Linux
+```bash
+# Release build
+cmake --preset linux-release
+cmake --build --preset linux-release
+
+# Debug build (for development)
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+```
+Outputs are placed in `build/linux-release/` (or `build/linux-debug/`).
+
+### Windows (MSVC)
+Open the folder in Visual Studio or run from the **x64 Native Tools Command Prompt for VS 2022**:
+```powershell
+cmake --preset windows-msvc
+cmake --build --preset msvc-release   # or msvc-debug
+```
+Outputs are placed in `build/windows-msvc/Release/` (or `Debug/`).
+
+### Cross-Compile Windows from Linux (MinGW-w64)
+```bash
+cmake --preset win-cross
+cmake --build --preset win-cross
+```
+
+> **Tip:** To build only one target, append `--target engine` or `--target nicken_runtime` to the `cmake --build` command.
+
+---
+
+## Getting Started
+
+Make sure you have completed [Prerequisites](#prerequisites) and [Building from Source](#building-from-source) (or downloaded a prebuilt binary).
+
+### 1. Initialize Project Config
+Run:
 ```bash
 ./engine init
 ```
-that will generate a configuration file in your directory.
-You can edit the config file as you want.
-Also, it will generate a `keys.json` file, that contains some keybindings.
-Then, you are ready to create your first game!!
+*(On Windows, use `.\engine.exe init`.)*
 
-# Create the first game
-<b>Before that, make sure you have succesfully do the <a href="#start-the-game-development">Start the game Development</a> and <a href="#how-to-compile-the-program">How TO COMPILE THE PROGRAM</a></b> \
-\
+This creates a `configs/` folder containing:
+- A `.nik` engine configuration file (window size, target FPS, keybindings file)
+- `keys.json` with default keybindings
 
-First of all, create a lua script ( example: `main.lua`).
-then open it and write down the basic function: 
+You can edit both files to match your game.
+
+### 2. Create Your First Script
+Create a `main.lua` file in your project directory:
 ```lua
-function Update(dt)
+function Init()
+    -- Called once when the game starts (optional)
 end
-```
-To test if everythink works try to write a hello world:
-```lua
+
 function Update(dt)
+    -- Called every frame
     print("Hello world")
 end
 ```
-and run as 
+
+Run it with:
 ```bash
 ./engine run main.lua
 ```
-You must get the 
+You should see `Hello world` printed in the terminal on every frame.
+(See the examples folder in github repo to see the example game).
+
+---
+### 3. TileMaps
+To use tile maps. you have to use the Tiled2d program. It is free and opensource. 
+After you create your map, export the map as tmj file, and check the `include the tile set in tmj`.
+Then, you can run the command
 ```bash
-Hello world
+./engine cook tilemap.tmj
+```  
+where the `tilemap.tmj` is you tmj file. In the end you will have a .bin file, that you will use to load the map in game.
+To add collisions to the map, you have to add a custome property in the tiles you want to have collisions. The properity is a bool named `solid` (Be carfull, it has to be that name or the engine will not understand it).
+**IMPORTANT:** only one layer is supported in this version of the engine. 
+
+## Exporting a Game
+
+Because gameplay runs in LuaJIT, exporting a game requires **no C compilation**. Copy the release `nicken_runtime` binary (renamed to your game's name) and place your project files next to it:
+
+```text
+MyGame/
+├── MyGame.exe        # Renamed nicken_runtime.exe (or nicken_runtime on Linux)
+├── shapes.fs
+├── main.lua
+├── configs/
+│   ├── init.nik
+│   └── keys.json
+├── assets/           # Sprites, tilesets, maps, etc.
+└── scripts/          # Only runtime scripts required by main.lua
 ```
-massage on the terminal for every frame the game is run
 
-# Engine API
+- On launch, `nicken_runtime` automatically sets its working directory to the executable's folder and loads `main.lua`.
+- On Windows, the runtime builds without a console window.
+- Keep asset paths in Lua relative to the game folder (e.g., `assets/sprite.png`).
 
-The engine expose functions to use. To use them you have to use the format 
-```lua
-Engine.function_name(param...)
-```
-Here is the list of the functions 
-## IMPORTANT: The functions down is not all the functions the engine supports and maybe some of thme are Deprecated. Pls read the `lua_bindings.c` to learn more
+---
 
-1. `Engine.create_entity(compoments_table)`: That create a entity with the compoments you want in a table format. The current components are: 
-* **position = {x,y}**: For example `position={x=100,y=100}`
-* **velocity = {vx,vy}**: for example `velocity = {vx=100,vy=100}`
-* **mesh = { type, size = { x,y},color}**: for example `mesh = {type = "rec",size = { x = 50, y = 50 },color = "green"}` \
-For more inforamtion see: <a href= "#COMPONENTS">Components</a> \
-This return a id for the corresponding entinty.
-**IF YOU WANT TO REUSE THE ENTITY YOU HAVE TO SAVE THE ID**
+## Editor
 
-2. **Engine.set_position(id,x,y)**: for example `Engine.set_postion(player,x=100,y=0)`
-3. **Engine.set_velocity(id,vx,vy)** : for example `Engine.set_velocity(player,{vx=100,vy=0})`
-4. **Engine.IsActionPressed(ActionName)**: for example `Engine.IsActionPressed("MoveRight)` where ActionName is a string, that is defined in the `keys.json`.                                     This func return a *bool* value
-5. **Engine.window_init(width,height,title)**: you can define the window as you want ( you can change it from the .nik file)
-
-# COMPONENTS [Deprecated]
-
-The Entities have components. It is like a puzzle. You add what components you want to each entity.
-1. **position = {x,y}** : Is the position of each entity. It has two integer values: x and y. 
-2. **velocity = {vx,vy}** : Is the velocity of each entity.It has two integer values: vx and vy. You put it when you want the engine to update the position for you ( it moves the enity as pixels as the velocity in th ecoresponding axis)
-3. **mesh = {type,size{x,y},color}** Is for the engine meshes. The "params" it takes are: 
-    * **type**: the type of mesh. there are 2 types right now: `"rec"` and `'circle'`
-    * **size**: the size of the mesh. It takes 2 values x and y. **NOTE** If you selecet the type to be circle the x is the radius and the y must be 0.
-    * **color**: the color of the mesh. The current colors are: "red","green","blue","black","gray","yellow","white" or any rgb color ( you have to defined it with tables using rgba format, for example: `color={255,0,0,255}`)
-
-# Editor
-Compile the program and run it as
+The built-in editor is currently **under development**. Launch it with:
 ```bash
 ./engine editor
 ```
-It will open a window that you can edit thinks ( UNDER DEVELPMENT)
-# VS CODE AUTO COMPLETE
-Here is a tutorial to how use the vs code with the engine.
-First of all download the extesion <a href = "https://marketplace.visualstudio.com/items?itemName=sumneko.lua">https://marketplace.visualstudio.com/items?itemName=sumneko.lua</a>. Is a lua language server.
-In the repo, there is a `engine_api.lua` file. Put it on your work dir if you dont have already. Then, you will get the auto comple.
+
+---
+
+## Engine API
+
+All engine functions are exposed under the global `Engine` table:
+```lua
+Engine.function_name(params...)
+```
+
+Available modules and functions:
+- **Core / Entities:** `window_init`, `create_entity`, `destroy_entity`
+- **Input:** `IsActionPressed`
+- **Transform & Physics:** `get_position`, `set_position`, `get_velocity`, `set_velocity`, `is_collide`
+- **Rendering & Animation:** `set_flip`, `play_animation`
+- **Tile Map (`Engine.tile_map`):** `load`
+- **Camera (`Engine.camera`):** `set_target`, `get_target`, `set_offset`, `get_offset`, `set_zoom`, `get_zoom`, `set_rotation`
+
+See [docs](docs/API.md) for detailed definitions and usage.
+
+---
+
+## VS Code Autocomplete
+
+1. Install the [Lua Language Server (`sumneko.lua`)](https://marketplace.visualstudio.com/items?itemName=sumneko.lua) extension in VS Code.
+2. Copy `engine_api.lua` from this repository into your game's working directory to enable autocomplete and type hints.
+
+---
+
+## Roadmap / TODO
+
+- [ ] Optimize the collision system (currently $O(N^2)$)
+- [ ] Upgrade the editor using Clay and improve usability
+- [ ] Add more Lua bindings to cover raylib features (mouse clicks, mouse movement, etc.)
+- [ ] Optimize tile map collision detection
+- [ ] Support multiple layers in the tile map system
+- [ ] Build a better error handling system
+- [ ] Add optional bindings for other languages (e.g., Odin or Python 3) — contributions welcome!
+
+## Experimental
+
+I am considering an experimental branch switching from raylib to **SDL3**. If you are interested, feel free to fork the repo and contribute!
+
+## License
+
+See [LICENSE](LICENSE) for details.

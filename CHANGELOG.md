@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.8] - 2026-12-29
+### Added
+    1. Add the camera entity in the lua api, so the user can make camera movment.
+    2. Add the ability to export a game.
+### Changed
+    The fowllings files were edited:
+        - `engine_conf.c`
+        - `engine_api.lua`
+        - `README.md`
+### Deprecated
+### Removed
+    1. Removed the old build system with MakeFile. Now the project is only build with CMake. 
+    2. Removed from examples the `player.lua` ( it was from GUI tests).
+### Fixed 
+    1. Fix compability issues with build system, on windows.
+    2. Fix small memory leaks and issues with unclosed files.
+    3. Update the engine autocomplete file for the VS code. 
+    4. Udate the Docs.
+
 ## [0.4.7] - 2026-12-01
 ### Added
     1. Add TileMap to the engine 
