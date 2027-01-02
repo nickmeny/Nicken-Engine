@@ -51,6 +51,16 @@ Gets an entity's position component. Returns `0, 0` if missing.
 
 **Returns:** `number` (`x`) — X position, `number` (`y`) — Y position
 
+### `Engine.get_rotation(id)`
+
+Gets the rotation of a sprite component of a entity
+
+| Parameter | Type | Description |
+|---|---|---|
+| `id` | `integer` | Entity ID |
+
+**Returns:** `number` (`rx`) — the rotation in X axis, `number` (`ry`) — the rotation in Y axis
+
 ### `Engine.get_velocity(id)`
 
 Gets an entity's velocity component. Returns `0, 0` if missing.
@@ -282,6 +292,7 @@ Returns nothing on success and `nil` on failure.
 | `flip_y?` | `boolean` | Flip vertically (default: false) |
 | `frame?` | `Engine.Vec2` | Source frame offset (default: { x = 0.0, y = 0.0 }) |
 | `layer?` | `integer` | Render layer (default: 0) |
+| `origin?` | `Engine.Vec2` | Source pivot origin in values 0 to 1 (default: {x=0.5, y=0.5}) |
 | `path` | `string` | Path to the texture asset (required; cached by path) |
 | `size?` | `Engine.TextureSize` | Draw size; falls back to frame size or full texture dimensions |
 | `src_x?` | `number` | Source X offset (only used when `frame` is omitted) (default: 0.0) |
