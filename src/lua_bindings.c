@@ -331,7 +331,7 @@ static void texture_parser(lua_State *L, int id)
     sprite.render_layer = (int)luaL_optinteger(L, -1, 0);
     lua_pop(L, 1);
 
-    // Parsing Size (Υποστήριξη x/y & w/h)
+    // Parsing Size 
     lua_getfield(L, table_index, "size");
     if (lua_istable(L, -1))
     {
@@ -358,7 +358,7 @@ static void texture_parser(lua_State *L, int id)
     } 
     else 
     {
-        // Fallback στο Frame size if there a re already animation 
+        // Fallback to Frame size if there a re already animation 
         AnimationComponent *anim = GetAnimation(&ecs.animation, id);
         if (anim && anim->frame_width > 0) {
             sprite.width = (float)anim->frame_width;
@@ -390,7 +390,22 @@ static void texture_parser(lua_State *L, int id)
         lua_pop(L, 1);
     }
     lua_pop(L, 1); // pop 'frame'
-
+    lua_getfield(L,table_index,"rotation");
+    sprite.rotation = (float)luaL_optnumber(L,-1,0.0);
+    lua_pop(L,1);
+    sprite.originX = 0.5f;
+    sprite.originY = 0.5f;
+    lua_getfield(L,table_index,"origin");
+    if(lua_istable(L,-1))
+    {
+        int origin_idx = lua_gettop(L);
+        lua_getfield(L, origin_idx, "x");
+        lua_getfield(L, origin_idx, "y");
+        sprite.originX = (float)luaL_optnumber(L, -2, 0.5);
+        sprite.originY = (float)luaL_optnumber(L, -1, 0.5);
+    lua_pop(L, 2);
+    }
+    lua_pop(L,1);
     // Flips
     lua_getfield(L, table_index, "flip_x");
     sprite.flip_x = lua_toboolean(L, -1);
@@ -399,6 +414,7 @@ static void texture_parser(lua_State *L, int id)
     lua_getfield(L, table_index, "flip_y");
     sprite.flip_y = lua_toboolean(L, -1);
     lua_pop(L, 1);
+
 
     AddSprite(&ecs.sprite, id, sprite);
 }
@@ -578,6 +594,56 @@ int C_GetPosition(lua_State *L) {
     return 2;
 }
 
+int C_SetRotation(lua_State* L)
+{
+    uint32_t id = (uint32_t)luaL_checkinteger(L, 1);
+    float rotation = (float)luaL_checknumber(L, 2);
+
+    SpriteComponent *sprite = GetSprite(&ecs.sprite, id);
+    if (sprite) {
+        sprite->rotation = rotation;
+    }
+    return 0;
+}
+
+int C_GetRotation(lua_State* L)
+{
+    uint32_t id = (uint32_t)luaL_checkinteger(L, 1);
+    SpriteComponent *sprite = GetSprite(&ecs.sprite, id);
+
+    lua_pushnumber(L, sprite ? sprite->rotation : 0.0f);
+    return 1;
+}
+int C_SetOrigin(lua_State *L) {
+    uint32_t id = (uint32_t)luaL_checkinteger(L, 1);
+    float ox = (float)luaL_checknumber(L, 2);
+    float oy = (float)luaL_checknumber(L, 3);
+
+    SpriteComponent *sprite = GetSprite(&ecs.sprite, id);
+    if (sprite) {
+        sprite->originX = ox;
+        sprite->originY = oy;
+    }
+    return 0;
+}
+int C_GetOrigin(lua_State *L)
+{
+    uint32_t id = (uint32_t)luaL_checkinteger(L,1);
+    SpriteComponent* sprite = GetSprite(&ecs.sprite,id);
+    if(sprite)
+    {
+        lua_pushnumber(L,sprite->originX);
+        lua_pushnumber(L,sprite->originY);    
+
+        return 2;
+    }
+    lua_pushnumber(L,-1);
+    lua_pushnumber(L,-1);
+    return 2;
+}
+
+
+
 int C_SetFlip(lua_State * L)
 {
     uint32_t id = (uint32_t)luaL_checkinteger(L, 1);
@@ -684,6 +750,10 @@ static const struct luaL_Reg engine_funcs[] = {
     {"get_velocity",C_GetVelocity},
     {"get_position",C_GetPosition},
     {"set_flip",C_SetFlip},
+    {"set_rotation",C_SetRotation},
+    {"get_rotation",C_GetRotation},
+    {"set_origin",C_SetOrigin},
+    {"get_origin",C_GetOrigin},
     {"play_animation",   C_PlayAnimation},
     {"destroy_entity",C_DestroyEntity},
     {NULL, NULL}

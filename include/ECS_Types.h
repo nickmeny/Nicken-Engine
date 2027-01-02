@@ -46,6 +46,9 @@ typedef struct
     int render_layer;
     float x;
     float y;
+    float rotation;
+    float originX;
+    float originY;
     bool flip_x;
     bool flip_y;
 }SpriteComponent;

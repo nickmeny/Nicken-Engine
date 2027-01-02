@@ -2,7 +2,7 @@
 
 A small 2D game engine written in C with [raylib](https://www.raylib.com/), where gameplay is scripted in [LuaJIT](https://luajit.org/).
 
-**Current Release:** v0.4.8 — see [CHANGELOG.md](CHANGELOG.md) for details.
+**Current Release:** v0.4.9.1 Bindos Update — see [CHANGELOG.md](CHANGELOG.md) for details.
 
 ---
 
@@ -177,7 +177,7 @@ See [docs](docs/API.md) for detailed definitions and usage.
 - [ ] Support multiple layers in the tile map system
 - [ ] Build a better error handling system
 - [ ] Add optional bindings for other languages (e.g., Odin or Python 3) — contributions welcome!
-
+- [ ] Add the rotation to the collision
 ## Experimental
 
 I am considering an experimental branch switching from raylib to **SDL3**. If you are interested, feel free to fork the repo and contribute!

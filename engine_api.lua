@@ -61,6 +61,7 @@
 ---@field frame? Engine.Vec2 Source frame offset (default: { x = 0.0, y = 0.0 })
 ---@field src_x? number Source X offset (only used when `frame` is omitted) (default: 0.0)
 ---@field src_y? number Source Y offset (only used when `frame` is omitted) (default: 0.0)
+---@field origin? Engine.Vec2 Source pivot origin in values 0 to 1 (default: {x=0.5, y=0.5})
 ---@field flip_x? boolean Flip horizontally (default: false)
 ---@field flip_y? boolean Flip vertically (default: false)
 
@@ -145,6 +146,29 @@ function Engine.set_flip(id, flip_x, flip_y) end
 ---@param id integer Entity ID
 ---@param anim_name string Clip name defined in `animation.animations`
 function Engine.play_animation(id, anim_name) end
+
+---Gets the rotation of a sprite component of a entity
+---@param id integer Entity ID
+---@return number rx the rotation in X axis
+---@return number ry  the rotation in Y axis 
+function Engine.get_rotation(id) end
+
+---Rotate the sprite the deg amount
+---@param id integer Entity ID
+---@param deg integer the degrees of the rotation the sprite comp want to rotate
+function set_rotation(id,deg)end
+
+---Set the pivot point origin
+---@param id integer Entity ID
+---@param ox number the amount of x axis the pivoit point is, values between 0 and 1 ( 0.5 is the middle)
+---@param oy number the amount of y axis the pivot point is, values between 0 and 1 (0.5 is the middle)
+function set_origin(id,ox,oy)end
+
+---The origin values
+---@param id integer Entity ID
+---@return number ox the value between (0,1) the pivot is in x axis
+---@return number oy the value between (0,1) the pivot is in y axis
+function get_origin(id)end
 
 ---Destroys an entity and frees its ID.
 ---@param id integer Entity ID

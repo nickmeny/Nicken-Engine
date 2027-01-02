@@ -1,6 +1,7 @@
 local player = Engine.create_entity({
     position = { x = 100, y = 100 },
-    texture = { path = "assets/exampleSprite.png" },
+    texture = { path = "./assets/exampleSprite.png" ,rotation=45
+},
     animation = {
         frame_width = 16,
         frame_height = 16,
@@ -51,4 +52,6 @@ function Update(dt)
         Engine.play_animation(player, "idle")
     end
     Engine.get_velocity(player)
+    -- local angle = Engine.get_rotation(player)
+    -- Engine.set_rotation(player, angle + 180 * dt)
 end

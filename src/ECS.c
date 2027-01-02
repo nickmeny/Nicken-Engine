@@ -29,6 +29,9 @@ typedef struct
     float anim_x,anim_y;
     float anim_w,anim_h;
     float tex_w, tex_h;
+    float rotation;
+    float originX;
+    float originY;
     bool flip_x; 
     bool flip_y;
 }RenderCommand;
@@ -303,6 +306,9 @@ void ECS_RenderSystem(Camera2D camera)
             .anim_h = crop_h,   
             .tex_w = sheet_w,   
             .tex_h = sheet_h,
+            .rotation = sprite->rotation,
+            .originX = sprite->originX,
+            .originY = sprite->originY,
             .flip_x = sprite->flip_x,
             .flip_y = sprite->flip_y
             };
@@ -374,7 +380,7 @@ void ECS_RenderSystem(Camera2D camera)
         //For Spirtes 
         if (!is_mesh)
         {
-            // SPRITE: Standard UVs 
+            // sprite Standard UVs 
             float tw = (cmd->tex_w > 0.0f) ? cmd->tex_w : cmd->anim_w;
             float th = (cmd->tex_h > 0.0f) ? cmd->tex_h : cmd->anim_h;
 
@@ -388,18 +394,43 @@ void ECS_RenderSystem(Camera2D camera)
                 u1 = tmp;
             }
 
-    //VERTICAL FLIP (SWAP V0 and V1) ---
-    if (cmd->flip_y) {
-        float tmp = v0;
-        v0 = v1;
-        v1 = tmp;
-    }
+            //vertical flip
+            if (cmd->flip_y) {
+                float tmp = v0;
+                v0 = v1;
+                v1 = tmp;
+            }
             rlColor4ub(255, 255, 255, 255);
-            
-            rlTexCoord2f(u0, v0); rlVertex2f(x, y);
-            rlTexCoord2f(u0, v1); rlVertex2f(x, y + cmd->h);
-            rlTexCoord2f(u1, v1); rlVertex2f(x + cmd->w, y + cmd->h);
-            rlTexCoord2f(u1, v0); rlVertex2f(x + cmd->w, y);
+            //if there is no rotation just draw the nomral texture
+            if(fabsf(cmd->rotation)<0.0001f)
+            {
+                rlTexCoord2f(u0, v0); rlVertex2f(x, y);
+                rlTexCoord2f(u0, v1); rlVertex2f(x, y + cmd->h);
+                rlTexCoord2f(u1, v1); rlVertex2f(x + cmd->w, y + cmd->h);
+                rlTexCoord2f(u1, v0); rlVertex2f(x + cmd->w, y);
+            }else{ //with rotation, 
+                float rad = cmd->rotation * DEG2RAD;
+                float c = cosf(rad);
+                float s = sinf(rad);
+                float px = cmd->w*cmd->originX;
+                float py = cmd->h*cmd->originY;
+
+                float wx = x +px;
+                float wy = y + py;
+                float dx0 = -px;
+                float dy0=-py;
+                float dx1 = cmd->w-px;
+                float dy1 = cmd->h-py;
+                rlTexCoord2f(u0, v0);
+                rlVertex2f(wx + dx0 * c - dy0 * s, wy + dx0 * s + dy0 * c);
+                rlTexCoord2f(u0, v1);
+                rlVertex2f(wx + dx0 * c - dy1 * s, wy + dx0 * s + dy1 * c);
+                rlTexCoord2f(u1, v1);
+                rlVertex2f(wx + dx1 * c - dy1 * s, wy + dx1 * s + dy1 * c);
+                rlTexCoord2f(u1, v0);
+                rlVertex2f(wx + dx1 * c - dy0 * s, wy + dx1 * s + dy0 * c);
+
+            }
         }
         else //for meshes
         {
